@@ -10,20 +10,6 @@ public class ModificarRaio : MonoBehaviour
 
     [SerializeField] private MaterialDoElemento[] materiais;
 
-    private void Awake()
-    {
-        if (materiais == null) return;
-
-        Renderer rend = GetComponentInChildren<Renderer>();
-        if (rend == null) return;
-
-        Material mat = ObterMaterialPorElemento(elemento);
-        if (mat != null)
-        {
-            rend.sharedMaterial = mat;
-        }
-    }
-
     public Material ObterMaterialPorElemento(ElementoRaio alvoElemento)
     {
         if (materiais == null) return null;
