@@ -159,7 +159,7 @@ MonoBehaviour:
   emissor: {fileID: 0}
   camadasAlvo:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 0
   velocidade: 15
   maxPontos: 32
   resistoresNecessarios: 1
