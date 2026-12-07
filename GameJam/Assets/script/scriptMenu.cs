@@ -34,7 +34,7 @@ public class scriptMenu : MonoBehaviour
     public void NewGame()
     {
         SelectSound();
-        //SceneManager.LoadScene(nomeDaCenaDoJogo);     trocar dps
+        SceneManager.LoadScene("Level1");
     }
 
     public void Sair()
