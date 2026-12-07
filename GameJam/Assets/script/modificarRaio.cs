@@ -17,13 +17,25 @@ public class ModificarRaio : MonoBehaviour
         Renderer rend = GetComponentInChildren<Renderer>();
         if (rend == null) return;
 
+        Material mat = ObterMaterialPorElemento(elemento);
+        if (mat != null)
+        {
+            rend.sharedMaterial = mat;
+        }
+    }
+
+    public Material ObterMaterialPorElemento(ElementoRaio alvoElemento)
+    {
+        if (materiais == null) return null;
+
         foreach (var item in materiais)
         {
-            if (item.elemento == elemento && item.material != null)
+            if (item.elemento == alvoElemento && item.material != null)
             {
-                rend.sharedMaterial = item.material;
-                return;
+                return item.material;
             }
         }
+
+        return null;
     }
 }
