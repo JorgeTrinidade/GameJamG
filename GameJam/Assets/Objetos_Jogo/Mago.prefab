@@ -229,7 +229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ModificarRaio
   direcao: 3
-  distancia: 15
+  distancia: 100
   elemento: 3
   modificarElemento: 1
   resistor: 1

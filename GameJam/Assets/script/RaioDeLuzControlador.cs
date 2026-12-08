@@ -5,7 +5,6 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(LineRenderer))]
 public class RaioDeLuzControlador : MonoBehaviour
 {
-
     [Header("Raio")]
     [SerializeField] private GameObject emissor;
     [SerializeField] private LayerMask camadasAlvo;   // o emissor também precisa estar nestas camadas
@@ -20,7 +19,10 @@ public class RaioDeLuzControlador : MonoBehaviour
 
     [Header("Conclusão")]
     [SerializeField] private string proximaCena = "level2";
-    [SerializeField] private GameObject painelOuBotaoNivelConcluido;
+    [SerializeField] private float atrasoTrocaCena = 0.5f;
+    [SerializeField] private AudioClip somNivelConcluido;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField, Range(0f, 1f)] private float volumeSom = 1f;
 
     [Header("Visual")]
     [Tooltip("Material de cada elemento. Os que faltarem usam o material do LineRenderer.")]
@@ -49,9 +51,9 @@ public class RaioDeLuzControlador : MonoBehaviour
         modelo = GetComponent<LineRenderer>();
         modelo.enabled = false;
 
-        if (painelOuBotaoNivelConcluido != null)
+        if (audioSource == null)
         {
-            painelOuBotaoNivelConcluido.SetActive(false);
+            audioSource = GetComponent<AudioSource>();
         }
     }
 
@@ -170,7 +172,6 @@ public class RaioDeLuzControlador : MonoBehaviour
 
     private void VerificarCircuito()
     {
-        // Remove referências destruídas antes de comparar
         resistoresLigados.RemoveWhere(r => r == null);
         resistoresAnteriores.RemoveWhere(r => r == null);
 
@@ -212,7 +213,7 @@ public class RaioDeLuzControlador : MonoBehaviour
             Log("Circuito completo — a aguardar chegada do raio...");
         }
     }
-    
+
     private void Log(string msg, bool aviso = false)
     {
         if (!mostrarDebug) return;
@@ -225,13 +226,36 @@ public class RaioDeLuzControlador : MonoBehaviour
         if (circuitoConcluido) return;
         circuitoConcluido = true;
 
-        if (painelOuBotaoNivelConcluido != null)
+        TocarSomConclusao();
+
+        if (string.IsNullOrWhiteSpace(proximaCena)) return;
+
+        if (atrasoTrocaCena <= 0f)
         {
-            painelOuBotaoNivelConcluido.SetActive(true);
+            CarregarProximaCena();
+        }
+        else
+        {
+            Invoke(nameof(CarregarProximaCena), atrasoTrocaCena);
         }
     }
 
-    public void AvancarParaProximoNivel()
+    private void TocarSomConclusao()
+    {
+        if (somNivelConcluido == null) return;
+
+        if (audioSource != null)
+        {
+            audioSource.PlayOneShot(somNivelConcluido, volumeSom);
+        }
+        else
+        {
+            Vector3 origemSom = Camera.main != null ? Camera.main.transform.position : transform.position;
+            AudioSource.PlayClipAtPoint(somNivelConcluido, origemSom, volumeSom);
+        }
+    }
+
+    private void CarregarProximaCena()
     {
         if (string.IsNullOrWhiteSpace(proximaCena)) return;
         SceneManager.LoadScene(proximaCena);
