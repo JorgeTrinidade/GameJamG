@@ -332,6 +332,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelTimer
   textoTimer: {fileID: 569107378}
   tempo: 180
+  nomeCenaMenu: Menu
 --- !u!1001 &609066898
 PrefabInstance:
   m_ObjectHideFlags: 0
