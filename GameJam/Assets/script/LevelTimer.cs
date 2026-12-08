@@ -1,27 +1,40 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class LevelTimer : MonoBehaviour
 {
-
     public TextMeshProUGUI textoTimer;
     public float tempo = 180f;
+    public string nomeCenaMenu = "Menu";
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    private bool tempoAcabou = false;
 
-    // Update is called once per frame
     void Update()
     {
+        if (tempoAcabou) return;
+
         tempo -= Time.deltaTime;
-        if (tempo < 0f) tempo = 0f;
+
+        if (tempo <= 0f)
+        {
+            tempo = 0f;
+            tempoAcabou = true;
+
+            int segFinal = Mathf.CeilToInt(tempo);
+            if (textoTimer != null)
+            {
+                textoTimer.text = segFinal.ToString();
+            }
+
+            SceneManager.LoadScene(nomeCenaMenu);
+            return;
+        }
 
         int seg = Mathf.CeilToInt(tempo);
-        textoTimer.text = seg.ToString();
+        if (textoTimer != null)
+        {
+            textoTimer.text = seg.ToString();
+        }
     }
-
-
 }

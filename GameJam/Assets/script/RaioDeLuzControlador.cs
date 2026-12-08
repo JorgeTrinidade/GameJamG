@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(LineRenderer))]
 public class RaioDeLuzControlador : MonoBehaviour
@@ -17,6 +18,10 @@ public class RaioDeLuzControlador : MonoBehaviour
 
     [SerializeField] private bool mostrarDebug = true;
 
+    [Header("Conclusão")]
+    [SerializeField] private string proximaCena = "level2";
+    [SerializeField] private GameObject painelOuBotaoNivelConcluido;
+
     [Header("Visual")]
     [Tooltip("Material de cada elemento. Os que faltarem usam o material do LineRenderer.")]
     [SerializeField] private MaterialDoElemento[] materiais;
@@ -33,6 +38,8 @@ public class RaioDeLuzControlador : MonoBehaviour
     private HashSet<ModificarRaio> resistoresLigados = new();       // resistores por onde o raio passa agora
     private HashSet<ModificarRaio> resistoresAnteriores = new();    // o mesmo, no frame anterior
     private bool voltouAoEmissor;
+    private bool circuitoProntoParaConcluir;
+    private bool circuitoConcluido;
 
     private enum Estado { Aberto, FechadoIncompleto, Completo }
     private Estado estado = Estado.Aberto;
@@ -41,6 +48,11 @@ public class RaioDeLuzControlador : MonoBehaviour
     {
         modelo = GetComponent<LineRenderer>();
         modelo.enabled = false;
+
+        if (painelOuBotaoNivelConcluido != null)
+        {
+            painelOuBotaoNivelConcluido.SetActive(false);
+        }
     }
 
     private void FixedUpdate()
@@ -55,6 +67,11 @@ public class RaioDeLuzControlador : MonoBehaviour
     {
         revelado = Mathf.Min(revelado + velocidade * Time.deltaTime, comprimento);
         Desenhar();
+
+        if (circuitoProntoParaConcluir && !circuitoConcluido && revelado >= comprimento - 0.01f)
+        {
+            CircuitoCompleto();
+        }
     }
 
     private void CalcularCaminho()
@@ -179,9 +196,21 @@ public class RaioDeLuzControlador : MonoBehaviour
         if (novo == estado) return;
         estado = novo;
 
-        if (novo == Estado.Aberto) Log("Circuito aberto");
-        else if (novo == Estado.FechadoIncompleto) Log($"Circuito fechado, mas faltam {resistoresNecessarios - n} resistor(es) ({n}/{resistoresNecessarios})", true);
-        else { Log("Circuito completo!"); CircuitoCompleto(); }
+        if (novo == Estado.Aberto)
+        {
+            circuitoProntoParaConcluir = false;
+            Log("Circuito aberto");
+        }
+        else if (novo == Estado.FechadoIncompleto)
+        {
+            circuitoProntoParaConcluir = false;
+            Log($"Circuito fechado, mas faltam {resistoresNecessarios - n} resistor(es) ({n}/{resistoresNecessarios})", true);
+        }
+        else
+        {
+            circuitoProntoParaConcluir = true;
+            Log("Circuito completo — a aguardar chegada do raio...");
+        }
     }
     
     private void Log(string msg, bool aviso = false)
@@ -193,7 +222,19 @@ public class RaioDeLuzControlador : MonoBehaviour
 
     private void CircuitoCompleto()
     {
-        // TODO: coloque aqui o que acontece quando o circuito fecha
+        if (circuitoConcluido) return;
+        circuitoConcluido = true;
+
+        if (painelOuBotaoNivelConcluido != null)
+        {
+            painelOuBotaoNivelConcluido.SetActive(true);
+        }
+    }
+
+    public void AvancarParaProximoNivel()
+    {
+        if (string.IsNullOrWhiteSpace(proximaCena)) return;
+        SceneManager.LoadScene(proximaCena);
     }
 
     private void Desenhar()
