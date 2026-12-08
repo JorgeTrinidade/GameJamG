@@ -153,12 +153,22 @@ public class RaioDeLuzControlador : MonoBehaviour
 
     private void VerificarCircuito()
     {
+        // Remove referências destruídas antes de comparar
+        resistoresLigados.RemoveWhere(r => r == null);
+        resistoresAnteriores.RemoveWhere(r => r == null);
+
         // 1) resistores que ligaram ou desligaram neste frame
         bool mudou = false;
         foreach (var r in resistoresLigados)
+        {
+            if (r == null) continue;
             if (!resistoresAnteriores.Contains(r)) { Log(r.name + " ligou"); mudou = true; }
+        }
         foreach (var r in resistoresAnteriores)
+        {
+            if (r == null) continue;
             if (!resistoresLigados.Contains(r)) { Log(r.name + " desligou"); mudou = true; }
+        }
         if (mudou) Log($"Resistores ligados: {resistoresLigados.Count}/{resistoresNecessarios}");
 
         // 2) estado do circuito (só age quando muda)
@@ -173,7 +183,7 @@ public class RaioDeLuzControlador : MonoBehaviour
         else if (novo == Estado.FechadoIncompleto) Log($"Circuito fechado, mas faltam {resistoresNecessarios - n} resistor(es) ({n}/{resistoresNecessarios})", true);
         else { Log("Circuito completo!"); CircuitoCompleto(); }
     }
-
+    
     private void Log(string msg, bool aviso = false)
     {
         if (!mostrarDebug) return;
